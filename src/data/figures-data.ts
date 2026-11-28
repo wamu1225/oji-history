@@ -265,45 +265,80 @@ function buildAkarengaTimelineSvg(): string {
 
 // 飛鳥山公園の年表（4点）
 function buildAsukayamaTimelineSvg(): string {
-  const node = (x: number, year: string, label: string, color: string) =>
-    `<circle cx="${x}" cy="54" r="9" fill="${color}"/>` +
-    `<text x="${x}" y="34" font-size="11" font-weight="700" fill="#262420" text-anchor="middle">${year}</text>` +
-    `<text x="${x}" y="80" font-size="10.5" fill="#262420" text-anchor="middle">${label.split('|')[0]}</text>` +
-    (label.includes('|') ? `<text x="${x}" y="92" font-size="10.5" fill="#262420" text-anchor="middle">${label.split('|')[1]}</text>` : '');
+  const Y0 = 1720;
+  const Y1 = 2026;
+  const AX = 44;
+  const T = 26;
+  const SC = 0.75;
+  const yy = (y: number) => T + (y - Y0) * SC;
+  const BLUE = '#35547a';
+  const GOLD = '#b8923f';
+  const DARK = '#262420';
+  const items: { n: number; y0: number; y1: number; color: string; head: string; sub: string }[] = [
+    { n: 1, y0: 1720, y1: 1721, color: GOLD, head: '1720〜21年　桜を植える', sub: '吉宗。計1270本' },
+    { n: 2, y0: 1737, y1: 1737, color: BLUE, head: '1737年　飛鳥山碑', sub: '王子権現社へ寄進' },
+    { n: 3, y0: 1781, y1: 1788, color: GOLD, head: '1781〜88年　花見の絵', sub: '春潮の三枚続き' },
+    { n: 4, y0: 1873, y1: 1873, color: DARK, head: '1873年　公園に認定', sub: '明治6年' },
+    { n: 5, y0: 1998, y1: 1998, color: BLUE, head: '1998年　3つの博物館', sub: '北区飛鳥山博物館が開館' },
+  ];
+  const RY = 40;
+  const RH = 46;
+  const H = RY + 4 * RH + 56;
+  const ticks = [1720, 1800, 1900, 2000]
+    .map((y) => `<line x1="${AX - 5}" y1="${yy(y).toFixed(1)}" x2="${AX + 5}" y2="${yy(y).toFixed(1)}" stroke="#8a8170" stroke-width="1"/><text x="${AX - 9}" y="${(yy(y) + 4).toFixed(1)}" font-size="11" fill="${DARK}" text-anchor="end">${y}</text>`)
+    .join('');
+  const marks = items
+    .map((it, i) => {
+      const ry = RY + i * RH;
+      const ya = yy(it.y0);
+      const yb = Math.max(yy(it.y1), ya + 3);
+      return `<rect x="${AX - 4}" y="${ya.toFixed(1)}" width="8" height="${(yb - ya).toFixed(1)}" fill="${it.color}"/>` +
+        `<polyline points="${AX + 4},${((ya + yb) / 2).toFixed(1)} 96,${((ya + yb) / 2).toFixed(1)} 104,${ry}" fill="none" stroke="${it.color}" stroke-width="1.2"/>` +
+        `<circle cx="116" cy="${ry}" r="9" fill="${it.color}"/><text x="116" y="${ry}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${it.n}</text>` +
+        `<text x="132" y="${ry - 3}" font-size="12.5" font-weight="700" fill="${DARK}">${it.head}</text>` +
+        `<text x="132" y="${ry + 13}" font-size="11.5" fill="${DARK}">${it.sub}</text>`;
+    })
+    .join('');
   return (
     `<figure class="fig">` +
-    `<svg class="diagram-single" viewBox="0 0 300 110" width="100%" role="img" aria-label="飛鳥山公園の年表の図">` +
-    `<rect width="300" height="110" fill="#f0ede3"/>` +
-    `<line x1="34" y1="54" x2="266" y2="54" stroke="#8a8170" stroke-width="2.2"/>` +
-    `<path d="M266 54 l-8 -4 M266 54 l-8 4" stroke="#8a8170" stroke-width="2.2" fill="none"/>` +
-    node(40, '1720頃', '吉宗が桜を|約1000本植樹', '#35547a') +
-    node(140, '1737', '王子権現社へ|寄進・庶民に開放', '#b8923f') +
-    node(260, '1873', '太政官布達で|公園に指定', '#262420') +
+    `<svg class="diagram-single" viewBox="0 0 300 ${H}" width="100%" role="img" aria-label="飛鳥山の桜の植樹から博物館までを、年に比例した縦の軸に置いた図">` +
+    `<title>飛鳥山の306年の図</title>` +
+    `<rect width="300" height="${H}" fill="#f0ede3"/>` +
+    `<line x1="${AX}" y1="${T}" x2="${AX}" y2="${yy(Y1).toFixed(1)}" stroke="#8a8170" stroke-width="2"/>` +
+    ticks + marks +
     `</svg>` +
-    `<figcaption>桜を植え始めてから庶民に開くまで、約17年。</figcaption>` +
+    `<figcaption>軸は年に比例します。植樹から碑までは17年、公園認定までは153年、博物館までは278年です。</figcaption>` +
     `</figure>`
   );
 }
 
 // 渋沢栄一の飛鳥山邸の年表（4点）
 function buildShibusawaTeiTimelineSvg(): string {
-  const node = (x: number, year: string, label: string, color: string) =>
-    `<circle cx="${x}" cy="54" r="9" fill="${color}"/>` +
-    `<text x="${x}" y="34" font-size="11" font-weight="700" fill="#262420" text-anchor="middle">${year}</text>` +
-    `<text x="${x}" y="80" font-size="10.5" fill="#262420" text-anchor="middle">${label.split('|')[0]}</text>` +
-    (label.includes('|') ? `<text x="${x}" y="92" font-size="10.5" fill="#262420" text-anchor="middle">${label.split('|')[1]}</text>` : '');
+  const GOLD = '#b8923f';
+  const BLUE = '#35547a';
+  const DARK = '#262420';
+  const B = 144;
+  const s2 = 110;
+  const s1 = s2 / Math.sqrt(330 / 72);
+  const x1 = 18;
+  const x2 = 160;
+  const col = (x: number, lines: string[]) =>
+    lines.map((t, i) => `<text x="${x}" y="${B + 24 + i * 16}" font-size="11.5" ${i === 0 ? 'font-weight="700" ' : ''}fill="${DARK}">${t}</text>`).join('');
   return (
     `<figure class="fig">` +
-    `<svg class="diagram-single" viewBox="0 0 300 110" width="100%" role="img" aria-label="渋沢栄一の飛鳥山邸の年表の図">` +
-    `<rect width="300" height="110" fill="#f0ede3"/>` +
-    `<line x1="34" y1="54" x2="266" y2="54" stroke="#8a8170" stroke-width="2.2"/>` +
-    `<path d="M266 54 l-8 -4 M266 54 l-8 4" stroke="#8a8170" stroke-width="2.2" fill="none"/>` +
-    node(40, '1917〜18', '晩香廬が|竣工（諸説）', '#b8923f') +
-    node(125, '1925', '青淵文庫が|竣工', '#b8923f') +
-    node(200, '1931', '渋沢栄一|没する', '#262420') +
-    node(260, '2005', '晩香廬・青淵文庫|重要文化財に', '#35547a') +
+    `<svg class="diagram-single" viewBox="0 0 300 250" width="100%" role="img" aria-label="晩香廬と青淵文庫の延べ面積を、同じ縮尺の正方形で比べた図">` +
+    `<title>晩香廬と青淵文庫の床面積の比較</title>` +
+    `<rect width="300" height="250" fill="#f0ede3"/>` +
+    `<text x="18" y="20" font-size="11.5" fill="${DARK}">延べ面積を同じ縮尺の正方形で表した図</text>` +
+    `<rect x="${x1}" y="${(B - s1).toFixed(1)}" width="${s1.toFixed(1)}" height="${s1.toFixed(1)}" fill="${GOLD}"/>` +
+    `<text x="${(x1 + s1 / 2).toFixed(1)}" y="${(B - s1 / 2).toFixed(1)}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">約72㎡</text>` +
+    `<rect x="${x2}" y="${B - s2}" width="${s2}" height="${s2}" fill="${BLUE}"/>` +
+    `<text x="${x2 + s2 / 2}" y="${B - s2 / 2}" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">約330㎡</text>` +
+    `<line x1="10" y1="${B}" x2="290" y2="${B}" stroke="#8a8170" stroke-width="1.5"/>` +
+    col(x1 - 8, ['晩香廬', '1917年竣工※', '77歳の祝い', '贈り主：清水組', '木造平屋・栗材']) +
+    col(x2 - 8, ['青淵文庫', '1925年竣工', '80歳と子爵昇格の祝い', '贈り主：竜門社', '煉瓦・RC造 2階建て']) +
     `</svg>` +
-    `<figcaption>晩香廬の竣工年は、資料によって1917年と1918年に分かれます。</figcaption>` +
+    `<figcaption>面積は4.6倍。※晩香廬の竣工を、文化庁は1918年とします。</figcaption>` +
     `</figure>`
   );
 }
@@ -535,7 +570,7 @@ const figures: Record<string, string> = {
 };
 
 // 図を、何番目の節のあとに置くか（無ければ記事の末尾）
-const figureAfter: Record<string, number> = { gunju: 1, 'sozoku-inari': 1, 'oji-jinja': 0 };
+const figureAfter: Record<string, number> = { gunju: 1, 'sozoku-inari': 1, 'oji-jinja': 0, asukayama: 1, 'shibusawa-tei': 1 };
 export function figureSlot(slug: string): number {
   return figureAfter[slug] ?? -1;
 }
