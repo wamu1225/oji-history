@@ -241,26 +241,73 @@ function buildWagashiRouteSvg(): string {
   );
 }
 
-// 弾丸工場から赤レンガ図書館への年表（4点）
-function buildAkarengaTimelineSvg(): string {
-  const node = (x: number, year: string, label: string, color: string) =>
-    `<circle cx="${x}" cy="54" r="9" fill="${color}"/>` +
-    `<text x="${x}" y="34" font-size="11" font-weight="700" fill="#262420" text-anchor="middle">${year}</text>` +
-    `<text x="${x}" y="80" font-size="10.5" fill="#262420" text-anchor="middle">${label.split('|')[0]}</text>` +
-    (label.includes('|') ? `<text x="${x}" y="92" font-size="10.5" fill="#262420" text-anchor="middle">${label.split('|')[1]}</text>` : '');
+// 年に比例した縦の軸（items: 年の帯と、右に出す見出し）
+function verticalYearAxis(opts: {
+  aria: string;
+  title: string;
+  y0: number;
+  y1: number;
+  sc: number;
+  ticks: number[];
+  items: { y0: number; y1: number; color: string; head: string; sub: string }[];
+  caption: string;
+}): string {
+  const AX = 44;
+  const T = 26;
+  const DARK = '#262420';
+  const yy = (y: number) => T + (y - opts.y0) * opts.sc;
+  const RY = 40;
+  const RH = 46;
+  const H = Math.max(RY + (opts.items.length - 1) * RH + 40, yy(opts.y1) + 24);
+  const ticks = opts.ticks
+    .map((y) => `<line x1="${AX - 5}" y1="${yy(y).toFixed(1)}" x2="${AX + 5}" y2="${yy(y).toFixed(1)}" stroke="#8a8170" stroke-width="1"/><text x="${AX - 9}" y="${(yy(y) + 4).toFixed(1)}" font-size="11" fill="${DARK}" text-anchor="end">${y}</text>`)
+    .join('');
+  const marks = opts.items
+    .map((it, i) => {
+      const ry = RY + i * RH;
+      const ya = yy(it.y0);
+      const yb = Math.max(yy(it.y1), ya + 3);
+      const ym = ((ya + yb) / 2).toFixed(1);
+      return `<rect x="${AX - 4}" y="${ya.toFixed(1)}" width="8" height="${(yb - ya).toFixed(1)}" fill="${it.color}"/>` +
+        `<polyline points="${AX + 4},${ym} 96,${ym} 104,${ry}" fill="none" stroke="${it.color}" stroke-width="1.2"/>` +
+        `<circle cx="116" cy="${ry}" r="9" fill="${it.color}"/><text x="116" y="${ry}" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${i + 1}</text>` +
+        `<text x="132" y="${ry - 3}" font-size="12.5" font-weight="700" fill="${DARK}">${it.head}</text>` +
+        `<text x="132" y="${ry + 13}" font-size="11.5" fill="${DARK}">${it.sub}</text>`;
+    })
+    .join('');
   return (
     `<figure class="fig">` +
-    `<svg class="diagram-single" viewBox="0 0 300 110" width="100%" role="img" aria-label="赤レンガ図書館の年表の図">` +
-    `<rect width="300" height="110" fill="#f0ede3"/>` +
-    `<line x1="34" y1="54" x2="266" y2="54" stroke="#8a8170" stroke-width="2.2"/>` +
-    `<path d="M266 54 l-8 -4 M266 54 l-8 4" stroke="#8a8170" stroke-width="2.2" fill="none"/>` +
-    node(40, '1919', '弾丸工場の|建物が竣工', '#35547a') +
-    node(150, '2008', '図書館として|再生', '#b8923f') +
-    node(260, '2013', 'キーン蔵書の|コーナー開設', '#262420') +
+    `<svg class="diagram-single" viewBox="0 0 300 ${H.toFixed(0)}" width="100%" role="img" aria-label="${opts.aria}">` +
+    `<title>${opts.title}</title>` +
+    `<rect width="300" height="${H.toFixed(0)}" fill="#f0ede3"/>` +
+    `<line x1="${AX}" y1="${T}" x2="${AX}" y2="${yy(opts.y1).toFixed(1)}" stroke="#8a8170" stroke-width="2"/>` +
+    ticks + marks +
     `</svg>` +
-    `<figcaption>大正の工場の建物を、そのまま図書館に使っています。</figcaption>` +
+    `<figcaption>${opts.caption}</figcaption>` +
     `</figure>`
   );
+}
+
+function buildAkarengaTimelineSvg(): string {
+  const BLUE = '#35547a';
+  const GOLD = '#b8923f';
+  const DARK = '#262420';
+  return verticalYearAxis({
+    aria: '赤レンガ図書館の建物を、1919年の竣工から2022年までの年に比例した縦の軸に置いた図',
+    title: '赤レンガ図書館の年表の図',
+    y0: 1919,
+    y1: 2026,
+    sc: 1.9,
+    ticks: [1919, 1950, 2000],
+    items: [
+      { y0: 1919, y1: 2008, color: BLUE, head: '1919〜2008年　89年', sub: '弾丸工場、戦後は自衛隊の建物' },
+      { y0: 2008.5, y1: 2008.5, color: GOLD, head: '2008年6月28日　開館', sub: '3月に建物が完成' },
+      { y0: 2011.8, y1: 2013, color: DARK, head: '2011〜13年　キーンの蔵書', sub: '寄贈の後、コーナー開設' },
+      { y0: 2020, y1: 2022.05, color: BLUE, head: '2020〜22年　来館者', sub: '900万人から1000万人へ' },
+      { y0: 2022.4, y1: 2022.5, color: GOLD, head: '2022年6月　都の選定', sub: '歴史的建造物に選定' },
+    ],
+    caption: '軸は年に比例します。工場だった89年と、図書館になってからの18年を同じ縮尺で並べました。',
+  });
 }
 
 // 飛鳥山公園の年表（4点）
@@ -495,33 +542,29 @@ function buildOgiyaSvg(): string {
   );
 }
 
-// 王子七滝の現況（名主の滝の記事用）
+// 名主の滝公園の沿革（年に比例した縦の軸）
 function buildNanushiSvg(): string {
-  const rows: { name: string; note: string; color: string }[] = [
-    { name: '名主の滝', note: '現存（園内は男滝のみ）', color: '#35547a' },
-    { name: '権現の滝', note: '音無親水公園に復元', color: '#b8923f' },
-    { name: '不動の滝', note: '現存せず', color: '#8a8170' },
-    { name: '弁天の滝', note: '現存せず', color: '#8a8170' },
-    { name: '稲荷の滝', note: '現存せず', color: '#8a8170' },
-    { name: '大工の滝', note: '現存せず', color: '#8a8170' },
-    { name: '見晴らしの滝', note: '現存せず', color: '#8a8170' },
-  ];
-  const body = rows
-    .map((r, i) => {
-      const y = 30 + i * 26;
-      return `<circle cx="20" cy="${y - 4}" r="6" fill="${r.color}"/>` +
-        `<text x="36" y="${y}" font-size="12" font-weight="700" fill="#262420">${r.name}</text>` +
-        `<text x="128" y="${y}" font-size="11.5" fill="#262420">${r.note}</text>`;
-    })
-    .join('');
-  return `<figure class="fig">` +
-    `<svg class="diagram-single" viewBox="0 0 300 210" width="100%" role="img" aria-label="王子七滝の現況の図">` +
-    `<title>王子七滝の現況の図</title>` +
-    `<rect width="300" height="210" fill="#f0ede3"/>` +
-    body +
-    `</svg>` +
-    `<figcaption>王子七滝のうち、いまも水が落ちるのは名主の滝だけです。権現の滝は音無親水公園に復元されたものです。</figcaption>` +
-    `</figure>`;
+  const BLUE = '#35547a';
+  const GOLD = '#b8923f';
+  const DARK = '#262420';
+  const GREY = '#8a8170';
+  return verticalYearAxis({
+    aria: '名主の滝公園の沿革を、1854年から2028年までの年に比例した縦の軸に置いた図',
+    title: '名主の滝公園の沿革の図',
+    y0: 1854,
+    y1: 2028.3,
+    sc: 1.3,
+    ticks: [1860, 1900, 1950, 2000],
+    items: [
+      { y0: 1854, y1: 1860, color: GOLD, head: '1854〜60年　滝を開く', sub: '名主の畑野孫八が自邸に' },
+      { y0: 1938, y1: 1938, color: BLUE, head: '1938年　精養軒が買う', sub: '明治の庭園を引き継ぐ' },
+      { y0: 1945.3, y1: 1945.3, color: DARK, head: '1945年4月　空襲で焼ける', sub: '庭園は焼失' },
+      { y0: 1960.9, y1: 1960.9, color: GOLD, head: '1960年11月　都が公開', sub: '焼けてから15年7か月' },
+      { y0: 1975, y1: 1975, color: BLUE, head: '1975年　北区の公園に', sub: '都から移管' },
+      { y0: 2025.6, y1: 2028.25, color: GREY, head: '2025年8月〜28年3月末', sub: '男滝が止まる（2年8か月）' },
+    ],
+    caption: '軸は年に比例します。滝を開いてから焼失までが約90年、止まっている期間は右下の細い帯です。',
+  });
 }
 
 // トップの絵：左に桜の飛鳥山、中ほどに王子神社・王子稲荷の鳥居と社殿、右に赤レンガの建物（弾丸工場→図書館）、手前に石神井川（音無川）（模式図）
@@ -570,7 +613,7 @@ const figures: Record<string, string> = {
 };
 
 // 図を、何番目の節のあとに置くか（無ければ記事の末尾）
-const figureAfter: Record<string, number> = { gunju: 1, 'sozoku-inari': 1, 'oji-jinja': 0, asukayama: 1, 'shibusawa-tei': 1 };
+const figureAfter: Record<string, number> = { 'nanushi-no-taki': 1, 'akarenga-library': 1, gunju: 1, 'sozoku-inari': 1, 'oji-jinja': 0, asukayama: 1, 'shibusawa-tei': 1 };
 export function figureSlot(slug: string): number {
   return figureAfter[slug] ?? -1;
 }
