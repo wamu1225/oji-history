@@ -624,7 +624,7 @@ function buildStarHouseSvg(): string {
     `<rect x="14" y="208" width="${w41}" height="22" fill="${BLUE}"/>` +
     t(18, 223, '41号棟 374㎡・40戸').replace(`fill="${DARK}"`, 'fill="#fff"') +
     `<rect x="14" y="240" width="${w42}" height="22" fill="${RED}"/>` +
-    t(18, 255, '42号棟 148㎡・15戸').replace(`fill="${DARK}"`, 'fill="#fff"') +
+    t(14 + Number(w42) + 6, 255, '42号棟 148㎡・15戸') +
     t(14, 282, '棒の長さは面積に比例。出典：UR都市機構') +
     `</svg>` +
     `<figcaption>41号棟（板状階段室型）は南向きに40戸が並び、スターハウスは1棟15戸。1戸あたりの建築面積は9.4㎡と9.9㎡で、ほぼ同じです。</figcaption>` +
