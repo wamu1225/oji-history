@@ -596,6 +596,42 @@ export function heroSceneSvg(): string {
 </svg>`;
 }
 
+function buildStarHouseSvg(): string {
+  const RED = '#b35e45';
+  const BLUE = '#35547a';
+  const DARK = '#262420';
+  const wing = [0, 120, 240]
+    .map((a) => `<g transform="translate(78,98) rotate(${a})"><rect x="-17" y="-66" width="34" height="50" fill="${RED}" stroke="#f0ede3" stroke-width="2"/></g>`)
+    .join('');
+  const k = 200 / 374;
+  const w41 = (374 * k).toFixed(1);
+  const w42 = (148 * k).toFixed(1);
+  const t = (x: number, y: number, str: string, bold = false) =>
+    `<text x="${x}" y="${y}" font-size="11.5" ${bold ? 'font-weight="700" ' : ''}fill="${DARK}">${str}</text>`;
+  return (
+    `<figure class="fig">` +
+    `<svg class="diagram-single" viewBox="0 0 300 290" width="100%" role="img" aria-label="スターハウスのY字の平面と、41号棟との建築面積・戸数の比較">` +
+    `<title>スターハウスのY字の平面と、41号棟との比較</title>` +
+    `<rect width="300" height="290" fill="#f0ede3"/>` +
+    t(14, 20, '42〜44号棟の平面（模式図）', true) +
+    wing +
+    `<polygon points="78,84 91,106 65,106" fill="${DARK}"/>` +
+    t(160, 70, '赤い3つが各階の住戸') +
+    t(160, 90, '黒い三角が階段室') +
+    t(160, 118, 'どの住戸も', true) +
+    t(160, 134, '3方向が外に面する') +
+    t(14, 196, '建築面積と戸数（1棟）', true) +
+    `<rect x="14" y="208" width="${w41}" height="22" fill="${BLUE}"/>` +
+    t(18, 223, '41号棟 374㎡・40戸').replace(`fill="${DARK}"`, 'fill="#fff"') +
+    `<rect x="14" y="240" width="${w42}" height="22" fill="${RED}"/>` +
+    t(18, 255, '42号棟 148㎡・15戸').replace(`fill="${DARK}"`, 'fill="#fff"') +
+    t(14, 282, '棒の長さは面積に比例。出典：UR都市機構') +
+    `</svg>` +
+    `<figcaption>41号棟（板状階段室型）は南向きに40戸が並び、スターハウスは1棟15戸。1戸あたりの建築面積は9.4㎡と9.9㎡で、ほぼ同じです。</figcaption>` +
+    `</figure>`
+  );
+}
+
 const figures: Record<string, string> = {
   meguru: buildRouteMapSvg(),
   chimei: chimeiFigure(),
@@ -610,10 +646,11 @@ const figures: Record<string, string> = {
   asukayama: buildAsukayamaTimelineSvg(),
   'shibusawa-tei': buildShibusawaTeiTimelineSvg(),
   'nanushi-no-taki': buildNanushiSvg(),
+  'star-house': buildStarHouseSvg(),
 };
 
 // 図を、何番目の節のあとに置くか（無ければ記事の末尾）
-const figureAfter: Record<string, number> = { 'nanushi-no-taki': 1, 'akarenga-library': 1, gunju: 1, 'sozoku-inari': 1, 'oji-jinja': 0, asukayama: 1, 'shibusawa-tei': 1 };
+const figureAfter: Record<string, number> = { 'nanushi-no-taki': 1, 'akarenga-library': 1, gunju: 1, 'sozoku-inari': 1, 'oji-jinja': 0, 'star-house': 0, asukayama: 1, 'shibusawa-tei': 1 };
 export function figureSlot(slug: string): number {
   return figureAfter[slug] ?? -1;
 }
