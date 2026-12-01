@@ -7,14 +7,14 @@ import { articles } from '../src/data/articles';
 import { ARTICLE_GROUPS } from '../src/data/articleGroups';
 import { ABOUT_CONTENT, PRIVACY_CONTENT, SITE_NAME } from '../src/data/static-pages';
 import { CATEGORY_LABEL } from '../src/data/types';
-import { figureHtml, figureSlot, heroSceneSvg } from '../src/data/figures-data';
+import { articlesOverviewSvg, figureHtml, figureSlot, heroSceneSvg } from '../src/data/figures-data';
 import { HOOK, ARTICLE_POINTS } from '../src/data/hooks';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
 const BASE = '/oji-history';
 const BASE_URL = 'https://study-apps.com/oji-history';
-const SITE_UPDATED_AT = '2026-09-16';
+const SITE_UPDATED_AT = '2026-12-02';
 
 console.log('--- oji-history SSG Pre-rendering ---');
 if (!fs.existsSync(INDEX_HTML_PATH)) {
@@ -99,6 +99,9 @@ const homeBody = `<article style="${shellStyle}">
   <ul style="padding-left:18px">${HOOK.numbers.map((x) => `<li><a href="${BASE}/articles/${x.slug}/" style="color:#35547a"><strong>${esc(x.n + x.unit)}</strong></a>：${esc(x.label)}</li>`).join('')}</ul>
   <h2 style="font-size:1.15rem;margin:24px 0 8px;color:#35547a">気になる問いから読む</h2>
   <ul style="padding-left:18px">${HOOK.questions.map((x) => `<li><a href="${BASE}/articles/${x.slug}/" style="color:#35547a"><strong>${esc(x.q)}</strong></a> ${esc(x.a)}（${esc(titleOf(x.slug))}）</li>`).join('')}</ul>
+  <h2 style="font-size:1.15rem;margin:24px 0 8px;color:#35547a">年の軸で見る王子</h2>
+  <p>記事が扱う年を、1322年から2026年までの1本の軸に置きました。</p>
+  ${articlesOverviewSvg()}
   <h2 style="font-size:1.15rem;margin:24px 0 8px;color:#35547a">記事をぜんぶ見る</h2>
   ${groupedHtml}
   ${footerNav}
@@ -128,7 +131,8 @@ console.log('✓ トップページ');
   ).join('\n') + (rest.length ? `<h2 style="font-size:1.05rem;margin-top:20px">そのほか</h2><ul style="padding-left:18px">${rest.map(row).join('\n')}</ul>` : '');
   const body = `<article style="${shellStyle}">
     <h1 style="${h1Style}">記事一覧</h1>
-    <p>${esc(desc)}</p>
+    <p>${esc(desc)} 15本の記事は、1322年から2026年までのどこかを扱っています。</p>
+    ${articlesOverviewSvg()}
     ${rows}
     ${footerNav}
   </article>`;

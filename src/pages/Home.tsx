@@ -2,7 +2,7 @@ import { href } from '../lib/router';
 import { articles } from '../data/articles';
 import { ARTICLE_GROUPS } from '../data/articleGroups';
 import { HOOK } from '../data/hooks';
-import { heroSceneSvg } from '../data/figures-data';
+import { articlesOverviewSvg, heroSceneSvg } from '../data/figures-data';
 import { ARTICLE_ICON, iconSvg } from '../data/icons';
 
 // アイコン（線画・装飾）。読み上げでは飛ばす
@@ -50,6 +50,12 @@ export default function Home() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="axis-title">
+        <h2 id="axis-title" className="section-title">年の軸で見る王子</h2>
+        <p className="article-index__intro">記事が扱う年を、1322年から2026年までの1本の軸に置きました。</p>
+        <div dangerouslySetInnerHTML={{ __html: articlesOverviewSvg() }} />
       </section>
 
       <section className="article-groups" aria-labelledby="articles-title">

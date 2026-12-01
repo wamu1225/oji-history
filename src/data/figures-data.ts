@@ -632,6 +632,34 @@ function buildStarHouseSvg(): string {
   );
 }
 
+
+// 記事一覧の頭に置く図：全記事が扱う年を、1322〜2026年の縦の軸の上に置く（年は本文の記述にもとづく）
+export function articlesOverviewSvg(): string {
+  const BLUE = '#35547a';
+  const BROWN = '#8a4a2f';
+  const mk = (y: number, color: string, head: string, sub: string) => ({ y0: y, y1: y, color, head, sub });
+  return verticalYearAxis({
+    aria: '王子の記事9本が扱う年を、1322年から2026年までの縦の軸に並べた図',
+    title: '記事が扱う年の分布',
+    y0: 1322,
+    y1: 2026,
+    sc: 0.4,
+    ticks: [1322, 1600, 1800, 2000],
+    items: [
+      mk(1322, BROWN, '地名の由来', '若一王子を迎えたと伝わる'),
+      mk(1720, BROWN, '飛鳥山の桜', '吉宗が植え始める'),
+      mk(1799, BROWN, '扇屋の開業', '料理屋の名店'),
+      mk(1873, BLUE, '公園と製紙会社', '1月に公園、2月に設立'),
+      mk(1875, BLUE, '洋紙の製造', '王子の工場で始まる'),
+      mk(1905, BLUE, '陸軍の工場', '十条台へ移転'),
+      mk(1962, BLUE, 'スターハウス', '赤羽台団地の管理開始'),
+      mk(1993, BROWN, '狐の行列', '大晦日に始まる'),
+      mk(2008, BLUE, '赤レンガ図書館', '6月28日に開館'),
+    ],
+    caption: '9件のうち6件が、1873年から2026年までの153年に入ります。その前の551年に置けるのは、1322・1720・1799年の3件です。茶は地名・信仰・行楽、青は産業と近代の建物です。',
+  });
+}
+
 const figures: Record<string, string> = {
   meguru: buildRouteMapSvg(),
   chimei: chimeiFigure(),

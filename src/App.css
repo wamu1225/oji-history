@@ -439,3 +439,18 @@
 .points li { margin: 4px 0; line-height: 1.65; font-size: 0.98rem; }
 
 .fig-map__leg{display:block;font-size:.8rem;color:#6b6456;margin-left:2rem}
+
+/* ── 記事一覧（2026-12-02）：代表1本を大きく、残りは小さな札 ── */
+.article-index__intro { margin: 0 0 4px; line-height: 1.8; }
+.article-index__group { padding: 14px 14px 16px; border: 1px solid var(--line); border-radius: 4px; background: #fbf9f3; }
+.article-index__group h2 { margin-top: 0; }
+.article-index__main { display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: var(--ink); padding: 12px 0 12px; border-top: 1px solid var(--line); }
+.article-index__icon { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.article-index__icon .icon { display: grid; line-height: 0; }
+.article-index__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.article-index__title { font-family: var(--serif); font-size: 1.12rem; font-weight: 700; line-height: 1.45; color: var(--accent); }
+.article-index__dek { font-size: 0.88rem; line-height: 1.7; color: var(--muted); }
+.article-index__main .article-index__zone { font-size: 0.72rem; }
+.article-index__tags { list-style: none; margin: 0; padding: 10px 0 0; display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px dashed var(--line); }
+.article-index__tags a { display: inline-flex; gap: 6px; align-items: center; padding: 6px 11px; border: 1px solid var(--accent); border-radius: 999px; font-size: 0.86rem; text-decoration: none; color: var(--accent); background: #fff; line-height: 1.4; }
+.article-index__tags .icon { display: grid; line-height: 0; flex: none; }
