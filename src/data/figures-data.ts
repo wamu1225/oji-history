@@ -90,29 +90,27 @@ function buildRouteMapSvg(): string {
 </figure>`;
 }
 
-// 通史の年表（4点）
+// 通史の年表（3点。1591年の朱印地寄進は一次資料で確かめられず外した＝O-2-31）
 function buildHistoryTimelineSvg(): string {
-  const x = (yr: number) => 16 + (yr - 1591) * (268 / 417);
+  const x = (yr: number) => 16 + (yr - 1720) * (268 / 227);
   const t = (px: number, y: number, s: string, anchor: string, bold = false) =>
     `<text x="${px.toFixed(1)}" y="${y}" font-size="11.5" ${bold ? 'font-weight="700" ' : ''}fill="#262420" text-anchor="${anchor}">${s}</text>`;
   const dot = (yr: number, color: string) => `<circle cx="${x(yr).toFixed(1)}" cy="60" r="5" fill="${color}"/>`;
   const leader = (yr: number, y1: number, y2: number) => `<line x1="${x(yr).toFixed(1)}" y1="${y1}" x2="${x(yr).toFixed(1)}" y2="${y2}" stroke="#8a8170" stroke-width="1"/>`;
   return (
     `<figure class="fig">` +
-    `<svg class="diagram-single" viewBox="0 0 300 112" width="100%" role="img" aria-label="1591年から1947年までを年に比例して並べた王子の年表">` +
+    `<svg class="diagram-single" viewBox="0 0 300 112" width="100%" role="img" aria-label="1720年から1947年までを年に比例して並べた王子の年表">` +
     `<rect width="300" height="112" fill="#f0ede3"/>` +
-    `<line x1="${x(1591)}" y1="60" x2="${x(1947).toFixed(1)}" y2="60" stroke="#8a8170" stroke-width="2.2"/>` +
-    leader(1728, 44, 60) + `<rect x="${x(1720).toFixed(1)}" y="57" width="${(x(1737) - x(1720)).toFixed(1)}" height="6" fill="#b8923f"/>` +
-    leader(1591, 60, 78) + dot(1591, '#35547a') +
+    `<line x1="${x(1720)}" y1="60" x2="${x(1947).toFixed(1)}" y2="60" stroke="#8a8170" stroke-width="2.2"/>` +
+    leader(1720, 44, 60) + `<rect x="${x(1720).toFixed(1)}" y="57" width="${(x(1737) - x(1720)).toFixed(1)}" height="6" fill="#b8923f"/>` +
     leader(1873, 60, 78) + dot(1873, '#b0463a') +
     leader(1947, 44, 60) + dot(1947, '#262420') +
-    t(x(1728), 28, '1720〜37年', 'middle', true) + t(x(1728), 40, '吉宗が桜を植え寄進', 'middle') +
-    t(16, 92, '1591年', 'start', true) + t(16, 104, '家康が朱印地を寄進', 'start') +
+    t(16, 28, '1720〜37年', 'start', true) + t(16, 40, '吉宗が桜を植え寄進', 'start') +
     t(x(1873), 92, '1873年', 'middle', true) + t(x(1873), 104, '公園指定・抄紙会社', 'middle') +
     t(x(1947), 28, '1947年', 'end', true) + t(x(1947), 40, '北区が発足', 'end') +
-    t(x(1732), 76, '282年', 'middle') + t(x(1910), 54, '74年', 'middle') +
+    t(x(1796), 76, '153年', 'middle') + t(x(1910), 54, '74年', 'middle') +
     `</svg>` +
-    `<figcaption>家康の朱印地から北区の発足まで、356年を年に比例して並べました。公園指定と抄紙会社は同じ1873年です。</figcaption>` +
+    `<figcaption>吉宗の桜の植樹から北区の発足まで、227年を年に比例して並べました。公園指定と抄紙会社は同じ1873年です。</figcaption>` +
     `</figure>`
   );
 }
