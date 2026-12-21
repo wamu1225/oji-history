@@ -86,7 +86,7 @@ function buildRouteMapSvg(): string {
       <span class="fig-map__key-item"><span class="fig-map__dot fig-map__dot--heritage">●</span>公園・近代遺産</span>
     </p>
   </div>
-  <figcaption>6地点の位置関係を、各施設の公表座標から算出して描いた図。測量精度ではなく、実座標にもとづく相対位置の目安。凡例の距離は地点間の直線で、6区間の合計は約1.9km。道のりは道路により長くなる。</figcaption>
+  <figcaption>6地点の位置関係を、各施設の公表座標から算出して描いた図。測量精度ではなく、実座標にもとづく相対位置の目安。凡例の距離は地点間の直線で、5区間の合計は約1.9km。道のりは道路により長くなる。</figcaption>
 </figure>`;
 }
 
